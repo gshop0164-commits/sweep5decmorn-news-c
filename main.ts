@@ -17,6 +17,9 @@ copyFileSync(src, join(outDir, 'entry.png'));
 
 // Local sanity check: the gate refuses a picture past 1 MiB or 1024x1024,
 // so report it on stderr here instead of finding out at submit time.
+// Keep the limits as named constants so the gate values live in one place.
+const MAX_BYTES = 1048576;
+const MAX_DIMENSION = 1024;
 const bytes = statSync(src).size;
 const head = readFileSync(src).subarray(0, 32);
 const isPng =
@@ -28,7 +31,7 @@ if (!isPng) {
 } else {
   const width = head.readUInt32BE(16);
   const height = head.readUInt32BE(20);
-  if (bytes > 1048576) console.error(`main.ts: entry.png is ${bytes.toLocaleString('en-US')} bytes (max 1,048,576)`);
-  if (width > 1024 || height > 1024) console.error(`main.ts: entry.png is ${width}x${height} pixels (max 1024x1024)`);
+  if (bytes > MAX_BYTES) console.error(`main.ts: entry.png is ${bytes.toLocaleString('en-US')} bytes (max ${MAX_BYTES.toLocaleString('en-US')})`);
+  if (width > MAX_DIMENSION || height > MAX_DIMENSION) console.error(`main.ts: entry.png is ${width}x${height} pixels (max ${MAX_DIMENSION}x${MAX_DIMENSION})`);
   console.log(`main.ts: copied entry.png (${bytes.toLocaleString('en-US')} bytes, ${width}x${height})`);
 }
